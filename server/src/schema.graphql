@@ -52,3 +52,19 @@ type Module {
   "The URL of the module's video, when the module is video-based"
   videoUrl: String
 }
+
+type Mutation {
+"Increment the number of views for a track when its card is clicked"
+  incrementTrackViews(id: ID!): IncrementTrackViewsResponse!
+}
+
+type IncrementTrackViewsResponse {
+"Similar to an HTTP status code, represents the status of the mutation"
+code: Int!
+"Whether the mutation completed successfully"
+success: Boolean!
+"A human-readable message for display in the UI"
+message: String!
+"The updated track after a successful mutation; null if the mutation failed"
+track: Track
+}
