@@ -4,6 +4,25 @@ import { colors, mq } from "../styles";
 import { humanReadableTimeFromSeconds } from "../utils/helpers";
 import { Link } from "react-router-dom";
 import type { Track } from "../__generated__/graphql";
+import { useMutation } from "@apollo/client/react";
+import { gql } from "../__generated__";
+
+/**
+* Mutation to increment a track's number of views
+*/
+const INCREMENT_TRACK_VIEWS = gql(`
+ mutation IncrementTrackViews($incrementTrackViewsId: ID!) {
+  incrementTrackViews(id: $incrementTrackViewsId) {
+    code
+    message
+    success
+    track {
+      id
+      numberOfViews
+    }
+  }
+}
+`);
 
 /**
  * Track Card component renders basic info in a card format
@@ -12,8 +31,17 @@ import type { Track } from "../__generated__/graphql";
 const TrackCard: React.FC<{ track: Omit<Track, "modules"> }> = ({ track }) => {
   const { title, thumbnail, author, length, modulesCount, id } = track;
 
+  const [incrementTrackViews] = useMutation(INCREMENT_TRACK_VIEWS, {
+    variables: { incrementTrackViewsId: id },
+  });
+
+  const handleTrackClick = async () => {
+    const result = await incrementTrackViews();
+    console.log(result.data);
+  };
+
   return (
-    <CardContainer to={`/track/${id}`}>
+    <CardContainer to={`/track/${id}`} onClick={handleTrackClick}>
       <CardContent>
         <CardImageContainer>
           <CardImage src={thumbnail || ""} alt={title} />
